@@ -1,0 +1,32 @@
+.venv/
+venv/
+__pycache__/
+.ipynb_checkpoints/
+.env
+data/raw/
+results/orders_for_sql.csv
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Python
+__pycache__/
+*.pyc
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Environment variables
+.env
+
+# Large datasets
+data/raw/
+data/processed/
+
+# VS Code
+.vscode/
+
+# System files
+.DS_Store
+Thumbs.db

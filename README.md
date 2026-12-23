@@ -1,35 +1,58 @@
-# GrowthLens | Growth and unit economics for a marketplace
+# GrowthScope | E-Commerce Growth & Customer Retention Analytics
 
-**Lab 1 · Where did the growth come from?**  
-Vaibhav Raj · BIT Mesra · Independent learning project
+**How much of Olist’s monthly sales growth comes from returning customers?**
 
-A marketplace can grow by bringing in buyers, encouraging repeat purchases or raising basket value. Start with a point you can verify. How much of the increase in merchandise sales came from people who had already bought in an earlier month?
+GrowthScope uses the [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) to study repeat purchases, sales growth and the delivery experience. The goal is to help a growth team decide where to focus its next retention experiment.
 
-## Start on Windows
+**Current stage** · Data quality assessment with Python and pandas  
+**Planned work** · SQL analysis, customer cohorts, RFM segmentation and a Power BI dashboard
 
-1. Extract the ZIP fully. In VS Code open the **GrowthLens_Lab** folder containing this file. The folder already contains the nine Olist CSVs.
-2. Read **docs/business_problem.md** and write your prediction.
-3. Open a PowerShell terminal in the project folder. Use Python 3.10 or newer and run the following. If the Python launcher is unavailable, substitute `python` for `py`.
+## What the data quality checks revealed
 
-```powershell
-py -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
+A missing delivery date can mean different things depending on the order status. I grouped missing timestamps by status to distinguish orders still in transit from records that need investigation.
 
-4. Open **notebooks/01_growth_baseline.ipynb** using the Python and Jupyter extensions in VS Code. Select the kernel from **.venv**. Run a cell, explain its result, then move to the next one. Complete the self-check at the bottom.
-5. If you prefer the terminal, the same seven worked steps are in **start.py**. The notebook includes extra exercises.
+| Order status | Missing approval date | Missing carrier handoff date | Missing customer delivery date |
+| --- | ---: | ---: | ---: |
+| Delivered | 14 | 2 | 8 |
+| Shipped | 0 | 0 | 1,107 |
+| Canceled | 141 | 550 | 619 |
+| Unavailable | 0 | 609 | 609 |
 
-```powershell
-.\.venv\Scripts\python.exe start.py
-```
+*Selected statuses from the missing-value audit. Each column counts missing fields independently. An order can appear in more than one column.*
 
-6. Inspect **results/monthly_growth.csv** and **results/first_half.csv**. The included summaries let you check your run. Python also creates **results/orders_for_sql.csv**. This larger file is generated locally. The MySQL exercise in **sql/** is optional for this lesson.
-7. Write a three-sentence finding in **docs/my_decision.md**. State the numbers, the interpretation and one evidence gap. Compare with **docs/checkpoints.md** only after trying the exercise.
+**Why this matters for delivery analysis**  
+A shipped order may still be in transit. Counting all 1,107 missing delivery dates in that group as late deliveries would mix open orders with completed ones. The eight delivered orders without a delivery timestamp need a separate quality flag because their actual delivery time is unknown.
 
-## Data and reproducibility
+**Why this matters for customer reviews**  
+The reviews table contains 87,656 records without a review title. A title is optional for rating analysis. Dropping those rows would discard any valid scores they contain.
 
-The nine CSVs in **data/raw/** are unmodified files from the [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), © Olist. This educational adaptation retains [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Changes include a filtered reporting window, joined order totals, new buyer-month labels and summary reports. No affiliation with Olist. The historical data describe Brazil. Do not infer current Indian market economics.
+## Proposed measurement rules
 
-For a public portfolio, leave raw and order-level data out of Git, retain source attribution, and give readers the Kaggle link. The notebook uses the four original order, customer, item and payment filenames. Reviews, products, sellers, geolocation and translation are available for later lessons.
+| Business question | Metric | Definition |
+| --- | --- | --- |
+| Are customers coming back? | 90-day repeat purchase rate | Share of first-time buyers who place another qualifying order within 90 days. Include only buyers with 90 days of follow-up. |
+| How much do repeat buyers contribute? | Returning-customer sales share | Item sales from orders after a customer’s first qualifying order divided by total item sales in the month. |
+| Does delivery performance relate to repeat purchases? | Repeat purchase gap | Difference in 90-day repeat rates between customers whose first order arrived on time and those whose first order arrived late. |
 
-This folder starts the broader project. It does not overwrite the earlier delivery case. Today's numbers use observed records only. No spend, experiments or profits are simulated here.
+A qualifying order is a delivered order. Purchase dates determine order sequence. Customers are identified by `customer_unique_id` so that separate orders from the same buyer can be linked. Item sales exclude freight and represent merchandise value, not Olist’s platform revenue.
+
+For the delivery comparison, orders with unknown delivery timing will be reported separately. Any difference in repeat rates will be treated as an association. A controlled experiment would be needed to estimate the effect of an intervention.
+
+## Project roadmap
+
+- [x] Profile missing values across order timestamps and review fields.
+- [x] Break down missing timestamps by order status.
+- [ ] Validate duplicate keys, date sequences and relationships between tables.
+- [ ] Build an order-level SQL dataset and reconcile sales totals before and after joins.
+- [ ] Split monthly sales between first and repeat orders.
+- [ ] Build monthly retention cohorts and compare first-order delivery experiences.
+- [ ] Segment customers by recency, frequency and monetary value (RFM).
+- [ ] Publish a Power BI dashboard and recommend a retention experiment.
+
+## Data and license
+
+The source data is available from [Olist on Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce). Refer to the dataset page for its usage terms and the [repository license](LICENSE) for the project code.
+
+## Author
+
+**Vaibhav Raj** · [GitHub](https://github.com/Vaibhav5854) · [LinkedIn](https://www.linkedin.com/in/vaibhavraj7/)
